@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TubeGrab — Téléchargeur de vidéos gratuit (MP4 & MP3)</title>
+<meta name="description" content="Télécharge des vidéos YouTube, TikTok, Instagram en MP4 1080p/720p/480p ou MP3. Illimité, gratuit, sans inscription.">
+<style>
+  :root{--bg:#0f0f13;--card:#1c1c26;--card2:#23232f;--text:#f2f2f5;--muted:#9a9aad;--red:#ff2e4d;--red2:#ff6a3d;--green:#22c55e;--purple:#8b5cf6;--border:#2b2b3a;--radius:16px}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+  a{color:inherit;text-decoration:none} button{font-family:inherit;cursor:pointer}
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px}
+  header{position:sticky;top:0;z-index:50;background:rgba(15,15,19,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:13px 0;gap:12px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px}
+  .logo .play{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--red),var(--red2));display:grid;place-items:center;font-size:17px}
+  .logo em{font-style:normal;color:var(--red)}
+  .btn-cookies{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:8px 15px;border-radius:999px;font-size:13.5px;font-weight:600}
+  .btn-cookies .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#555;margin-right:7px}
+  .btn-cookies.on .dot{background:var(--green)}
+
+  .hero{text-align:center;padding:52px 0 10px}
+  h1{font-size:clamp(30px,5.5vw,48px);line-height:1.1;letter-spacing:-1.2px;margin-bottom:12px}
+  h1 .grad{background:linear-gradient(90deg,var(--red),var(--red2),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:17px;max-width:600px;margin:0 auto}
+  .badges{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .badge{background:var(--card);border:1px solid var(--border);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700}
+  .badge.green{border-color:#2c4a38;color:#86efac}
+  .badge.purple{border-color:#3b2d5c;color:#c4b5fd}
+
+  /* VidsSave-style box */
+  .dl-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px;margin:28px auto 0;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .dl-row{display:flex;gap:10px;flex-wrap:wrap}
+  .input-wrap{flex:1;display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--border);border-radius:13px;padding:0 6px 0 15px;min-width:250px}
+  .input-wrap:focus-within{border-color:var(--red)}
+  .input-wrap input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-size:16px;padding:15px 2px;min-width:0}
+  .input-wrap input::placeholder{color:#6b6b7d}
+  .btn-paste{background:none;border:none;color:var(--muted);font-size:13px;font-weight:700;padding:8px}
+  .btn-main{background:linear-gradient(135deg,var(--red),var(--red2));border:none;color:#fff;font-size:16px;font-weight:800;padding:15px 30px;border-radius:13px;box-shadow:0 10px 28px rgba(255,46,77,.35)}
+  .btn-main:hover{filter:brightness(1.1)} .btn-main:disabled{opacity:.6;cursor:wait}
+  .sites{color:var(--muted);font-size:13.5px;margin-top:13px;text-align:center}
+  .sites b{color:var(--text)}
+  .spinner{display:inline-block;width:15px;height:15px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:7px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .alert{display:none;margin:16px auto 0;background:#2a1620;border:1px solid #5b2333;color:#ffb3c1;padding:15px 17px;border-radius:13px;font-size:14.5px}
+  .alert.show{display:block}
+  .alert.ok{background:#12281a;border-color:#1f4d2e;color:#a7f3c5}
+  .alert b{color:#fff}
+  .alert code{background:rgba(0,0,0,.35);padding:2px 7px;border-radius:6px;color:#ffd9a0;font-size:13px}
+
+  /* Result - VidsSave style list */
+  #result{display:none;margin:26px auto 0}
+  #result.show{display:block}
+  .v-head{display:flex;gap:16px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;align-items:center}
+  .v-head img{width:150px;border-radius:11px;flex-shrink:0}
+  @media(max-width:560px){.v-head{flex-direction:column;text-align:center}.v-head img{width:100%;max-width:320px}}
+  .v-head h2{font-size:17px;line-height:1.4;margin-bottom:5px}
+  .v-head .meta{color:var(--muted);font-size:13.5px}
+  .fmt-list{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+  .fmt-row{display:flex;align-items:center;gap:14px;background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;flex-wrap:wrap}
+  .fmt-row:hover{border-color:var(--red)}
+  .fmt-badge{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;font-weight:800;font-size:13px;padding:6px 12px;border-radius:9px;min-width:52px;text-align:center}
+  .fmt-row.mp3 .fmt-badge{background:linear-gradient(135deg,#16a34a,#22c55e)}
+  .fmt-info{flex:1;min-width:180px}
+  .fmt-info .q{font-weight:800;font-size:16px}
+  .fmt-info .d{color:var(--muted);font-size:13px}
+  .fmt-size{color:var(--muted);font-size:13.5px;white-space:nowrap}
+  .btn-dl{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border:none;padding:11px 22px;border-radius:11px;font-weight:800;font-size:14.5px;white-space:nowrap}
+  .fmt-row.mp3 .btn-dl{background:linear-gradient(135deg,#16a34a,#22c55e)}
+  .btn-dl:hover{filter:brightness(1.12)} .btn-dl:disabled{opacity:.55;cursor:wait}
+  .unlimited-note{text-align:center;color:var(--muted);font-size:13.5px;margin-top:12px}
+  .unlimited-note b{color:#86efac}
+
+  #progress{display:none;margin-top:14px;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:15px 17px}
+  #progress.show{display:block}
+  .bar{height:11px;background:var(--bg);border-radius:999px;overflow:hidden;margin:9px 0 6px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--red2));transition:width .25s}
+  .plabel{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .pname{font-weight:700;word-break:break-word}
+
+  #history{display:none;margin:22px auto 0}
+  #history.show{display:block}
+  #history h3{font-size:15px;margin-bottom:9px}
+  .h-item{display:flex;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--border);padding:10px 14px;border-radius:11px;margin-bottom:7px;font-size:13.5px}
+  .h-item .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .h-item .d{color:var(--muted);white-space:nowrap;font-size:12px}
+
+  section.block{padding:48px 0 6px}
+  section.block h2{text-align:center;font-size:clamp(23px,4vw,32px);letter-spacing:-.7px;margin-bottom:8px}
+  section.block .lead{text-align:center;color:var(--muted);max-width:600px;margin:0 auto 26px}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .feat,.step{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+  .feat .ic{font-size:28px;margin-bottom:8px}
+  .feat h3,.step h3{font-size:16px;margin-bottom:5px}
+  .feat p,.step p{color:var(--muted);font-size:14px}
+  .step .num{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--red2));display:grid;place-items:center;font-weight:800;margin-bottom:11px}
+  details{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:15px 19px;margin-bottom:9px}
+  summary{font-weight:700;cursor:pointer}
+  details p{color:var(--muted);font-size:14px;margin-top:7px}
+  details code{background:var(--bg);padding:2px 7px;border-radius:6px;font-size:13px;color:#ffd9a0}
+  footer{border-top:1px solid var(--border);margin-top:54px;padding:26px 0 38px;color:var(--muted);font-size:13px;text-align:center}
+  footer b{color:var(--text)}
+
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;place-items:center;z-index:100;padding:16px}
+  .modal.show{display:grid}
+  .modal-box{background:var(--card);border:1px solid var(--border);border-radius:18px;max-width:600px;width:100%;max-height:88vh;overflow:auto;padding:24px}
+  .modal-box h3{font-size:19px;margin-bottom:7px}
+  .modal-box p,.modal-box ol{color:var(--muted);font-size:14px;margin-bottom:11px}
+  .modal-box ol{margin-left:19px} .modal-box ol b{color:var(--text)}
+  .modal-box textarea{width:100%;min-height:120px;background:var(--bg);border:1.5px solid var(--border);border-radius:11px;color:var(--text);padding:11px;font-family:Consolas,monospace;font-size:12px}
+  .modal-actions{display:flex;gap:9px;margin-top:13px;flex-wrap:wrap}
+  .btn-save{background:linear-gradient(135deg,var(--purple),#6d28d9);color:#fff;border:none;padding:11px 21px;border-radius:11px;font-weight:800}
+  .btn-ghost{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:11px 16px;border-radius:11px;font-weight:600}
+  .warn{background:#2a2116;border:1px solid #5b4a23;color:#ffe1a8;padding:10px 13px;border-radius:10px;font-size:12.5px;margin-top:11px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#"><span class="play">▶</span><span>Tube<em>Grab</em></span></a>
+    <button class="btn-cookies" id="btnCookies" onclick="openCookies()"><span class="dot"></span>Cookies.txt</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Téléchargeur de vidéos <span class="grad">gratuit</span></h1>
+    <p class="sub">Colle ton lien, choisis <b>MP4</b> ou <b>MP3</b>, et télécharge. Simple comme VidsSave — mais <b>sans aucune limite</b>.</p>
+    <div class="badges">
+      <span class="badge green">♾ Téléchargements illimités</span>
+      <span class="badge purple">🎬 1080p inclus · sans limite</span>
+      <span class="badge">🚫 Sans inscription</span>
+      <span class="badge">💸 100% Gratuit</span>
+    </div>
+
+    <div class="dl-box">
+      <form class="dl-row" id="dlForm">
+        <div class="input-wrap">
+          <span>🔗</span>
+          <input type="url" id="urlInput" placeholder="Colle ton lien ici… (YouTube, TikTok, Instagram…)" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn-paste" onclick="pasteLink()">📋 Coller</button>
+        </div>
+        <button class="btn-main" type="submit" id="btnFetch">⬇ Télécharger</button>
+      </form>
+      <p class="sites">Sites supportés : <b>YouTube</b> · <b>TikTok</b> · <b>Instagram</b> · <b>Facebook</b> · <b>Vimeo</b> · <b>SoundCloud</b> · +1000 autres</p>
+    </div>
+
+    <div class="alert" id="alertBox"></div>
+
+    <div id="result">
+      <div class="v-head">
+        <img id="vThumb" alt="Miniature">
+        <div>
+          <h2 id="vTitle"></h2>
+          <div class="meta"><span>📺 <b id="vChannel"></b></span> · <span>👁 <b id="vViews"></b> vues</span> · <span>⏱ <b id="vDur"></b></span></div>
+        </div>
+      </div>
+      <div class="fmt-list" id="fmtList"></div>
+      <p class="unlimited-note">♾ <b>Aucune limite</b> : tu peux télécharger autant de fois que tu veux, en <b>1080p inclus</b>, sans payer.</p>
+
+      <div id="progress">
+        <div class="pname" id="pName">Téléchargement en cours…</div>
+        <div class="bar"><i id="pBar"></i></div>
+        <div class="plabel"><span id="pPct">0%</span><span id="pSize"></span><span>Ne ferme pas cette page</span></div>
+      </div>
+    </div>
+
+    <div id="history"><h3>🕘 Tes derniers téléchargements</h3><div id="historyList"></div></div>
+  </div>
+
+  <section class="block">
+    <h2>Comment ça marche ?</h2>
+    <p class="lead">3 étapes, 10 secondes.</p>
+    <div class="grid3">
+      <div class="step"><div class="num">1</div><h3>Copie le lien</h3><p>Ouvre la vidéo sur YouTube, TikTok ou Instagram, puis copie son adresse.</p></div>
+      <div class="step"><div class="num">2</div><h3>Colle-le ici</h3><p>Colle le lien dans le champ ci-dessus et clique sur <b>Télécharger</b>.</p></div>
+      <div class="step"><div class="num">3</div><h3>Choisis ton format</h3><p>MP4 1080p / 720p / 480p pour la vidéo, ou MP3 pour l'audio seul. Clique, c'est téléchargé !</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Pourquoi TubeGrab plutôt qu'un autre ?</h2>
+    <p class="lead">Même simplicité que VidsSave, sans les limites.</p>
+    <div class="grid3">
+      <div class="feat"><div class="ic">♾️</div><h3>Zéro limite de téléchargements</h3><p>Pas de plafond de 10 téléchargements par jour. Télécharge autant que tu veux, quand tu veux.</p></div>
+      <div class="feat"><div class="ic">🎬</div><h3>1080p inclus, sans limite</h3><p>La qualité Full HD 1080p est disponible pour tous, sans payer et sans limite. MP4 720p, 480p et MP3 aussi.</p></div>
+      <div class="feat"><div class="ic">🚫</div><h3>Sans inscription, sans pub</h3><p>Pas de compte, pas d'e-mail, pas de pub agressive. Juste ton lien et ton fichier.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Questions fréquentes</h2>
+    <p class="lead">Les réponses aux problèmes les plus courants.</p>
+    <details>
+      <summary>Je vois « Method Not Allowed » ou « Unexpected token… », que faire ?</summary>
+      <p>Ça arrive quand tu ouvres le fichier <code>index.html</code> <b>tout seul</b> (aperçu du fichier, double-clic, Google Drive…). Le téléchargement a besoin du <b>serveur</b> derrière. Solution : lance <code>python app.py</code> puis ouvre <code>http://localhost:5000</code> — ou utilise le lien <b>LIVE PREVIEW</b> du site. Ne télécharge pas seulement le HTML.</p>
+    </details>
+    <details>
+      <summary>Je vois « Sign in to confirm you're not a bot », que faire ?</summary>
+      <p>YouTube bloque les serveurs. Clique sur <b>Cookies.txt</b> en haut de la page et colle tes cookies YouTube (extension « Get cookies.txt LOCALLY »), puis réessaie. Sur ton PC à la maison, ça marche souvent sans cookies.</p>
+    </details>
+    <details>
+      <summary>Y a-t-il une limite de téléchargements ou de 1080p ?</summary>
+      <p><b>Non, aucune.</b> Téléchargements illimités, 1080p illimité, gratuit, sans inscription. C'est la différence avec certains sites qui limitent à 10 téléchargements ou qui réservent le 1080p aux abonnés.</p>
+    </details>
+    <details>
+      <summary>Est-ce légal ?</summary>
+      <p>Pour un <b>usage personnel</b> uniquement, dans le respect des droits d'auteur : tes propres vidéos, contenus libres de droits ou avec l'autorisation de l'auteur. YouTube est une marque de Google LLC.</p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><b>TubeGrab</b> — Téléchargeur personnel MP4 & MP3, illimité et gratuit.<br>Usage personnel uniquement, dans le respect des droits d'auteur. YouTube est une marque de Google LLC.</div>
+</footer>
+
+<div class="modal" id="cookiesModal" onclick="if(event.target===this)closeCookies()">
+  <div class="modal-box">
+    <h3>🍪 Ajouter ton cookies.txt <span style="color:var(--muted);font-size:14px">(optionnel)</span></h3>
+    <p>Si YouTube affiche « Sign in to confirm you're not a bot » :</p>
+    <ol>
+      <li>Installe l'extension <b>« Get cookies.txt LOCALLY »</b> (Chrome / Firefox).</li>
+      <li>Va sur <b>youtube.com</b> et connecte-toi.</li>
+      <li>Clique sur l'extension → <b>Export</b> → copie tout.</li>
+      <li>Colle-le ci-dessous → <b>Enregistrer</b>.</li>
+    </ol>
+    <textarea id="cookiesText" placeholder="# Netscape HTTP Cookie File&#10;.youtube.com&#9;TRUE&#9;/&#9;FALSE&#9;…"></textarea>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveCookies()">💾 Enregistrer</button>
+      <button class="btn-ghost" onclick="closeCookies()">Fermer</button>
+      <button class="btn-ghost" id="btnDelCookies" onclick="deleteCookies()" style="display:none;color:#ff8fa3">🗑 Supprimer</button>
+    </div>
+    <div class="warn">⚠️ Tes cookies = accès à ton compte YouTube. Ne les partage jamais. Ils restent sur ton serveur.</div>
+  </div>
+</div>
+
+<script>
+/* Détection de l'adresse du serveur :
+   - Si tu ouvres le site via http://localhost:5000 ou le LIVE PREVIEW → même adresse ('' = relatif)
+   - Si tu ouvres index.html tout seul (file://) → on appelle http://localhost:5000 */
+const API_BASE = (location.protocol === 'file:') ? 'http://localhost:5000' : '';
+let currentVideo = null;
+let abortCtrl = null;
+const $ = id => document.getElementById(id);
+const alertBox = $('alertBox');
+
+function showAlert(html, ok=false){ alertBox.className='alert show'+(ok?' ok':''); alertBox.innerHTML=html; alertBox.scrollIntoView({behavior:'smooth',block:'center'}); }
+function hideAlert(){ alertBox.className='alert'; alertBox.innerHTML=''; }
+function fmtViews(n){ if(!n&&n!==0)return'—'; if(n>=1e9)return(n/1e9).toFixed(1).replace('.0','')+' Md'; if(n>=1e6)return(n/1e6).toFixed(1).replace('.0','')+' M'; if(n>=1e3)return(n/1e3).toFixed(1).replace('.0','')+' k'; return n; }
+function fmtSize(b){ if(!b)return''; if(b>=1e9)return(b/1e9).toFixed(2)+' Go'; if(b>=1e6)return(b/1e6).toFixed(1)+' Mo'; if(b>=1e3)return(b/1e3).toFixed(0)+' Ko'; return b+' o'; }
+
+/* Lecture JSON SÉCURISÉE : ne plante plus jamais sur "Unexpected token M" */
+async function readJSON(r){
+  const text = await r.text();
+  let data = null;
+  try{ data = JSON.parse(text); }catch(e){ data = null; }
+  if(data === null){
+    // Réponse non-JSON (ex: "Method Not Allowed" d'un serveur statique)
+    const err = new Error('SERVER_NOT_JSON');
+    err.raw = text.slice(0,200);
+    err.status = r.status;
+    throw err;
+  }
+  return data;
+}
+function serverHelpHTML(){
+  return '<b>Le serveur n\'est pas lancé.</b> Tu as probablement ouvert le fichier <b>index.html tout seul</b> (aperçu, double-clic, Drive…). Le téléchargement a besoin du serveur.<br><br>✅ <b>Sur ton PC :</b> lance <code>python app.py</code> puis ouvre <code>http://localhost:5000</code><br>✅ <b>Ici :</b> utilise le lien <b>LIVE PREVIEW</b> « TubeGrab — Site de téléchargement », pas l\'aperçu du fichier.';
+}
+
+async function pasteLink(){
+  try{ const t=await navigator.clipboard.readText(); if(t){$('urlInput').value=t.trim(); showAlert('Lien collé ✅',true);} else showAlert('Presse-papiers vide. Colle ton lien (Ctrl+V).'); }
+  catch(e){ showAlert('Impossible d\'accéder au presse-papiers. Colle ton lien (Ctrl+V).'); }
+}
+
+$('dlForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const url=$('urlInput').value.trim();
+  if(!url){ showAlert('Colle d\'abord un lien dans le champ.'); return; }
+  hideAlert();
+  const btn=$('btnFetch'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Recherche…';
+  $('result').classList.remove('show');
+  try{
+    const r=await fetch(API_BASE+'/api/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+    const data=await readJSON(r);
+    if(!r.ok) throw new Error(data.error||('Erreur '+r.status));
+    currentVideo=data; renderResult(data);
+    showAlert('Vidéo trouvée ✅ Choisis ton format ci-dessous.',true);
+  }catch(err){
+    if(err.message==='SERVER_NOT_JSON' || err.message.includes('Failed to fetch') || err.message.includes('NetworkError') || err.message.includes('Load failed')){
+      showAlert(serverHelpHTML());
+    } else {
+      showAlert('<b>Erreur :</b> '+err.message);
+    }
+  }finally{ btn.disabled=false; btn.innerHTML='⬇ Télécharger'; }
+});
+
+function renderResult(v){
+  $('vThumb').src=v.thumbnail||''; $('vTitle').textContent=v.title;
+  $('vChannel').textContent=v.channel||v.uploader||'—'; $('vViews').textContent=fmtViews(v.view_count); $('vDur').textContent=v.duration_str||'';
+  const heights=v.heights||[]; const has=h=>heights.includes(h)||heights.some(x=>x&&x<=h);
+  const rows=[
+    {q:'1080p',label:'Full HD · meilleure qualité',size:v.sizes?.['1080'],show:has(1080)},
+    {q:'720p', label:'HD',size:v.sizes?.['720'],show:has(720)},
+    {q:'480p', label:'Qualité standard · mobile',size:v.sizes?.['480'],show:has(480)},
+    {q:'360p', label:'Léger · économise les données',size:v.sizes?.['360'],show:has(360)},
+  ].filter(c=>c.show);
+  let html=rows.map(c=>`
+    <div class="fmt-row">
+      <span class="fmt-badge">MP4</span>
+      <div class="fmt-info"><div class="q">${c.q} <span style="color:var(--muted);font-weight:600;font-size:13px">· ${c.label}</span></div><div class="d">Vidéo + audio · MP4</div></div>
+      <span class="fmt-size">${fmtSize(c.size)||'—'}</span>
+      <button class="btn-dl" onclick="downloadVideo('${c.q}',this)">⬇ Télécharger</button>
+    </div>`).join('');
+  html+=`
+    <div class="fmt-row mp3">
+      <span class="fmt-badge">MP3</span>
+      <div class="fmt-info"><div class="q">Audio MP3 <span style="color:var(--muted);font-weight:600;font-size:13px">· 192 kbps</span></div><div class="d">Musique / podcast · audio seul</div></div>
+      <span class="fmt-size">—</span>
+      <button class="btn-dl" onclick="downloadVideo('mp3',this)">⬇ Télécharger</button>
+    </div>`;
+  $('fmtList').innerHTML=html;
+  $('result').classList.add('show');
+  $('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+async function downloadVideo(quality,btn){
+  if(!currentVideo) return;
+  if(abortCtrl) abortCtrl.abort(); abortCtrl=new AbortController();
+  const prog=$('progress'); prog.classList.add('show');
+  $('pName').textContent='Téléchargement '+quality.toUpperCase()+' — '+currentVideo.title;
+  $('pBar').style.width='0%'; $('pPct').textContent='Préparation…'; $('pSize').textContent='';
+  document.querySelectorAll('.btn-dl').forEach(b=>b.disabled=true);
+  if(btn) btn.innerHTML='<span class="spinner"></span>…';
+  const url=currentVideo.webpage_url||$('urlInput').value.trim();
+  try{
+    const r=await fetch(API_BASE+'/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,quality}),signal:abortCtrl.signal});
+    if(!r.ok){
+      // Si POST refusé (405...), on réessaie en GET (secours)
+      if(r.status===405||r.status===404){ fallbackGETDownload(url,quality); return; }
+      const data=await readJSON(r).catch(()=>({}));
+      throw new Error(data.error||('Erreur '+r.status));
+    }
+    const total=parseInt(r.headers.get('Content-Length')||'0',10);
+    const filename=r.headers.get('X-Filename')||(currentVideo.title.replace(/[\\/:*?"<>|]/g,'_')+(quality==='mp3'?'.mp3':'.mp4'));
+    const reader=r.body.getReader(); const chunks=[]; let received=0;
+    while(true){ const {done,value}=await reader.read(); if(done)break; chunks.push(value); received+=value.length;
+      if(total>0){ const pct=Math.round(received/total*100); $('pBar').style.width=pct+'%'; $('pPct').textContent=pct+'%'; $('pSize').textContent=fmtSize(received)+' / '+fmtSize(total); }
+      else $('pPct').textContent=fmtSize(received)+' téléchargés…';
+    }
+    $('pBar').style.width='100%'; $('pPct').textContent='100% — terminé ✅'; $('pSize').textContent=fmtSize(received);
+    const blob=new Blob(chunks,{type:quality==='mp3'?'audio/mpeg':'video/mp4'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    saveHistory(currentVideo.title,quality);
+    showAlert('✅ <b>'+filename+'</b> téléchargé !',true);
+  }catch(err){
+    if(err.name==='AbortError') showAlert('Téléchargement annulé.');
+    else if(err.message==='SERVER_NOT_JSON'||err.message.includes('Failed to fetch')) showAlert(serverHelpHTML());
+    else showAlert('<b>Erreur :</b> '+err.message);
+    $('pPct').textContent='Erreur';
+  }finally{
+    document.querySelectorAll('.btn-dl').forEach(b=>{b.disabled=false; if(b.textContent.includes('…'))b.textContent='⬇ Télécharger';});
+  }
+}
+function fallbackGETDownload(url,quality){
+  $('pPct').textContent='Téléchargement direct…';
+  const a=document.createElement('a');
+  a.href=API_BASE+'/api/download?url='+encodeURIComponent(url)+'&quality='+encodeURIComponent(quality);
+  a.download=''; document.body.appendChild(a); a.click(); a.remove();
+  $('pBar').style.width='100%'; $('pPct').textContent='Téléchargement lancé ✅';
+  saveHistory(currentVideo.title,quality);
+  showAlert('✅ Téléchargement lancé !',true);
+  document.querySelectorAll('.btn-dl').forEach(b=>{b.disabled=false; if(b.textContent.includes('…'))b.textContent='⬇ Télécharger';});
+}
+
+function saveHistory(title,quality){ try{ const h=JSON.parse(localStorage.getItem('tubegrab_history')||'[]'); h.unshift({title,quality,date:new Date().toLocaleString('fr-FR')}); localStorage.setItem('tubegrab_history',JSON.stringify(h.slice(0,8))); renderHistory(); }catch(e){} }
+function renderHistory(){ try{ const h=JSON.parse(localStorage.getItem('tubegrab_history')||'[]'); if(!h.length){$('history').classList.remove('show');return;} $('historyList').innerHTML=h.map(i=>'<div class="h-item"><span class="t">'+i.title+'</span><span class="d">'+i.quality.toUpperCase()+' · '+i.date+'</span></div>').join(''); $('history').classList.add('show'); }catch(e){} }
+renderHistory();
+
+function openCookies(){ $('cookiesModal').classList.add('show'); refreshCookiesBtn(); }
+function closeCookies(){ $('cookiesModal').classList.remove('show'); }
+async function refreshCookiesBtn(){ try{ const r=await fetch(API_BASE+'/api/cookies'); const d=await readJSON(r); $('btnCookies').classList.toggle('on',!!d.has_cookies); $('btnDelCookies').style.display=d.has_cookies?'':'none'; }catch(e){} }
+async function saveCookies(){
+  const text=$('cookiesText').value.trim(); if(!text){showAlert('Colle ton cookies.txt dans la fenêtre Cookies.');return;}
+  try{ const r=await fetch(API_BASE+'/api/cookies',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cookies:text})}); const d=await readJSON(r); if(!r.ok)throw new Error(d.error||'Erreur'); $('cookiesText').value=''; closeCookies(); refreshCookiesBtn(); showAlert('✅ Cookies enregistrés ! Réessaie ton lien.',true); }
+  catch(e){ showAlert('<b>Erreur cookies :</b> '+(e.message==='SERVER_NOT_JSON'?'Serveur non lancé (voir FAQ).':e.message)); }
+}
+async function deleteCookies(){ try{ await fetch(API_BASE+'/api/cookies',{method:'DELETE'}); refreshCookiesBtn(); closeCookies(); }catch(e){} }
+refreshCookiesBtn();
+</script>
+</body>
+</html>

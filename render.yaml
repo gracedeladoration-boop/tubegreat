@@ -1,0 +1,12 @@
+# Configuration Render.com — déploiement en 1 clic depuis GitHub
+# Docs : https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: tubegrab
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0

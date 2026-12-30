@@ -1,0 +1,23 @@
+# Fichiers sensibles — NE JAMAIS publier sur GitHub
+cookies.txt
+.env
+*.key
+*.pem
+
+# Fichiers temporaires de téléchargement
+downloads/
+downloads/*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Système / éditeur
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
